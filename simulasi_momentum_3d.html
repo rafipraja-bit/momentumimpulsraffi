@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>📚 Momentum & Impuls | Simulasi Interaktif 3D Fisika</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+        
+        /* Panel Pembelajaran */
+        .learning-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: 420px;
+            background: rgba(10, 20, 35, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 18px 22px;
+            color: #f0f0f0;
+            z-index: 20;
+            border-left: 5px solid #ff8844;
+            pointer-events: none;
+            font-size: 14px;
+            line-height: 1.5;
+            font-family: 'Segoe UI', system-ui;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: 0.3s;
+        }
+        
+        .learning-panel h3 {
+            margin: 0 0 10px 0;
+            color: #ffaa66;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background: #00000066;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 10px 0;
+            color: #ffdd99;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        
+        .stat-card {
+            background: #1a2a3aaa;
+            border-radius: 16px;
+            padding: 8px 14px;
+            flex: 1;
+            text-align: center;
+            border: 1px solid #ffaa5544;
+        }
+        
+        .stat-card .label {
+            font-size: 11px;
+            color: #aaa;
+        }
+        
+        .stat-card .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffaa66;
+        }
+        
+        .control-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 280px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 16px;
+            z-index: 20;
+            pointer-events: auto;
+            border: 1px solid #88aaff;
+            font-family: 'Segoe UI', system-ui;
+        }
+        
+        .control-panel h4 {
+            margin: 0 0 12px 0;
+            color: #88ddff;
+            text-align: center;
+        }
+        
+        .slider-container {
+            margin-bottom: 14px;
+        }
+        
+        .slider-container label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #ddd;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            background: #2a3a4a;
+            height: 4px;
+            border-radius: 5px;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]:focus {
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffaa66;
+            cursor: pointer;
+            box-shadow: 0 0 8px #ffaa66;
+        }
+        
+        .value-display {
+            color: #ffaa66;
+            font-weight: bold;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            background: #2a5f8a;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            flex: 1;
+            font-size: 12px;
+        }
+        
+        button:hover {
+            background: #3a7faa;
+            transform: scale(1.02);
+        }
+        
+        .btn-reset {
+            background: #8a3a2a;
+        }
+        
+        .btn-reset:hover {
+            background: #aa4a3a;
+        }
+        
+        .momentum-vector {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 20;
+            color: #88ffaa;
+        }
+        
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #ffdd99;
+            font-weight: bold;
+            font-size: 16px;
+            backdrop-filter: blur(5px);
+            z-index: 20;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 800px) {
+            .learning-panel { font-size: 11px; max-width: 320px; padding: 12px; }
+            .control-panel { width: 260px; }
+            .stat-card .value { font-size: 16px; }
+            .title { font-size: 12px; }
+        }
+        
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: #ccc;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">
+        ⚡ MOMENTUM & IMPULS | Simulasi Tumbukan 3D
+    </div>
+    <div class="momentum-vector" id="momentumDisplay">
+        p₁ = 0.00 kg·m/s | p₂ = 0.00 kg·m/s
+    </div>
+    <div class="control-panel">
+        <h4>🎮 Kontrol Simulasi</h4>
+        <div class="slider-container">
+            <label>🔴 Massa Bola Merah (m₁) <span id="m1Val" class="value-display">2.0</span> kg</label>
+            <input type="range" id="mass1" min="0.5" max="5.0" step="0.1" value="2.0">
+        </div>
+        <div class="slider-container">
+            <label>🔵 Massa Bola Biru (m₂) <span id="m2Val" class="value-display">2.0</span> kg</label>
+            <input type="range" id="mass2" min="0.5" max="5.0" step="0.1" value="2.0">
+        </div>
+        <div class="slider-container">
+            <label>💥 Kecepatan Awal Bola Merah <span id="v1Val" class="value-display">3.0</span> m/s</label>
+            <input type="range" id="vel1" min="-5.0" max="5.0" step="0.2" value="3.0">
+        </div>
+        <div class="slider-container">
+            <label>💨 Kecepatan Awal Bola Biru <span id="v2Val" class="value-display">-2.0</span> m/s</label>
+            <input type="range" id="vel2" min="-5.0" max="5.0" step="0.2" value="-2.0">
+        </div>
+        <div class="slider-container">
+            <label>🔄 Koef. Restitusi (e) <span id="eVal" class="value-display">0.80</span></label>
+            <input type="range" id="restitution" min="0.0" max="1.0" step="0.01" value="0.80">
+        </div>
+        <div class="button-group">
+            <button id="resetBtn">⟳ Reset Posisi</button>
+            <button id="pauseBtn">⏸️ Jeda</button>
+            <button id="startBtn">▶️ Mulai</button>
+        </div>
+        <div class="button-group">
+            <button id="elasticBtn">💯 Elastis (e=1)</button>
+            <button id="inelasticBtn">🟠 Tak Elastis (e=0)</button>
+        </div>
+    </div>
+    <div class="learning-panel">
+        <h3>📖 Konsep Momentum & Impuls</h3>
+        <p><strong>Momentum (p)</strong> = massa × kecepatan → <strong>p = m · v</strong><br>
+        <strong>Impuls (J)</strong> = perubahan momentum = gaya × waktu → <strong>J = Δp = F · Δt</strong></p>
+        <div class="formula">
+            Hukum Kekekalan Momentum: m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'
+        </div>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="label">📊 Momentum Total Awal</div>
+                <div class="value" id="totalMomentumAwal">0.00</div>
+                <div class="label">kg·m/s</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">📈 Momentum Total Akhir</div>
+                <div class="value" id="totalMomentumAkhir">0.00</div>
+                <div class="label">kg·m/s</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">💫 Koef. Restitusi</div>
+                <div class="value" id="eDisplay">0.80</div>
+                <div class="label">(e = 1 elastis)</div>
+            </div>
+        </div>
+        <p style="font-size:11px; margin-top:8px;">✨ Saat terjadi tumbukan, impuls = perubahan momentum. Geser slider untuk mengamati perubahan kecepatan!</p>
+    </div>
+    <div class="instruction">
+        🖱️ Drag untuk rotasi kamera | Scroll zoom
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- Setup Scene ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a2a);
+        scene.fog = new THREE.FogExp2(0x0a0a2a, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+
+        // Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.zoomSpeed = 1.0;
+        controls.target.set(0, 0, 0);
+
+        // --- Pencahayaan ---
+        const ambient = new THREE.AmbientLight(0x33334a);
+        scene.add(ambient);
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+        mainLight.position.set(2, 5, 3);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+        const fillLight = new THREE.PointLight(0x5588aa, 0.4);
+        fillLight.position.set(1, 2, 2);
+        scene.add(fillLight);
+        
+        // Lantai referensi (grid)
+        const gridHelper = new THREE.GridHelper(12, 20, 0x88aaff, 0x446688);
+        gridHelper.position.y = -0.8;
+        scene.add(gridHelper);
+        
+        // Sumbu X merah tipis untuk referensi
+        const axesHelper = new THREE.AxesHelper(5);
+        axesHelper.material.transparent = true;
+        axesHelper.material.opacity = 0.2;
+        scene.add(axesHelper);
+        
+        // --- Objek Bola ---
+        // Bola Merah (kiri)
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xff4444, metalness: 0.2, roughness: 0.3, emissive: 0x441111 });
+        const redBall = new THREE.Mesh(new THREE.SphereGeometry(0.55, 64, 64), redMat);
+        redBall.castShadow = true;
+        redBall.userData = { mass: 2.0, velocity: 3.0, radius: 0.55 };
+        scene.add(redBall);
+        
+        // Bola Biru (kanan)
+        const blueMat = new THREE.MeshStandardMaterial({ color: 0x4488ff, metalness: 0.2, roughness: 0.3, emissive: 0x001133 });
+        const blueBall = new THREE.Mesh(new THREE.SphereGeometry(0.55, 64, 64), blueMat);
+        blueBall.castShadow = true;
+        blueBall.userData = { mass: 2.0, velocity: -2.0, radius: 0.55 };
+        scene.add(blueBall);
+        
+        // Label CSS2D untuk bola
+        const makeLabel = (text, color) => {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.color = color;
+            div.style.fontSize = '14px';
+            div.style.fontWeight = 'bold';
+            div.style.backgroundColor = 'rgba(0,0,0,0.6)';
+            div.style.padding = '2px 10px';
+            div.style.borderRadius = '20px';
+            div.style.border = `1px solid ${color}`;
+            return new CSS2DObject(div);
+        };
+        
+        const redLabel = makeLabel('🔴 Bola 1 (m₁)', '#ff8888');
+        const blueLabel = makeLabel('🔵 Bola 2 (m₂)', '#88aaff');
+        redBall.add(redLabel);
+        blueBall.add(blueLabel);
+        redLabel.position.set(0, 0.9, 0);
+        blueLabel.position.set(0, 0.9, 0);
+        
+        // Tambah garis lintasan efek (partikel jejak)
+        const trailRed = [];
+        const trailBlue = [];
+        
+        // --- Parameter Simulasi ---
+        let simulationRunning = true;
+        let pos1 = -2.5;
+        let pos2 = 2.5;
+        let v1 = 3.0;
+        let v2 = -2.0;
+        let m1 = 2.0;
+        let m2 = 2.0;
+        let e = 0.8;
+        
+        // Jarak tumbukan (ketika kedua bola menyentuh)
+        const collisionDistance = 1.1; // radius 0.55 + 0.55
+        
+        // Update tampilan slider
+        const mass1Slider = document.getElementById('mass1');
+        const mass2Slider = document.getElementById('mass2');
+        const vel1Slider = document.getElementById('vel1');
+        const vel2Slider = document.getElementById('vel2');
+        const restSlider = document.getElementById('restitution');
+        const m1Val = document.getElementById('m1Val');
+        const m2Val = document.getElementById('m2Val');
+        const v1Val = document.getElementById('v1Val');
+        const v2Val = document.getElementById('v2Val');
+        const eVal = document.getElementById('eVal');
+        const totalMomentumAwalSpan = document.getElementById('totalMomentumAwal');
+        const totalMomentumAkhirSpan = document.getElementById('totalMomentumAkhir');
+        const eDisplaySpan = document.getElementById('eDisplay');
+        const momentumDisplay = document.getElementById('momentumDisplay');
+        
+        function updateUI() {
+            m1Val.innerText = m1.toFixed(1);
+            m2Val.innerText = m2.toFixed(1);
+            v1Val.innerText = v1.toFixed(2);
+            v2Val.innerText = v2.toFixed(2);
+            eVal.innerText = e.toFixed(2);
+            eDisplaySpan.innerText = e.toFixed(2);
+            
+            const pAwal = (m1 * v1 + m2 * v2).toFixed(2);
+            totalMomentumAwalSpan.innerText = pAwal;
+            // momentum akhir diupdate setelah tumbukan atau per frame
+            const pAkhir = (m1 * v1 + m2 * v2).toFixed(2);
+            totalMomentumAkhirSpan.innerText = pAkhir;
+            momentumDisplay.innerHTML = `p₁ = ${(m1 * v1).toFixed(2)} kg·m/s | p₂ = ${(m2 * v2).toFixed(2)} kg·m/s | Total = ${(m1*v1 + m2*v2).toFixed(2)}`;
+        }
+        
+        function readFromSliders() {
+            m1 = parseFloat(mass1Slider.value);
+            m2 = parseFloat(mass2Slider.value);
+            v1 = parseFloat(vel1Slider.value);
+            v2 = parseFloat(vel2Slider.value);
+            e = parseFloat(restSlider.value);
+            
+            redBall.userData.mass = m1;
+            blueBall.userData.mass = m2;
+            redBall.userData.velocity = v1;
+            blueBall.userData.velocity = v2;
+            
+            updateUI();
+            
+            // Reset posisi agar tidak saling tumpang tindih saat ganti kecepatan
+            resetPositions();
+        }
+        
+        function resetPositions() {
+            pos1 = -2.8;
+            pos2 = 2.8;
+            updatePositions();
+            // Hentikan flag simulasi agar tidak terjadi benturan instan
+        }
+        
+        function updatePositions() {
+            redBall.position.set(pos1, 0, 0);
+            blueBall.position.set(pos2, 0, 0);
+        }
+        
+        // Fungsi tumbukan 1D (lenting sebagian)
+        function resolveCollision() {
+            // Kecepatan setelah tumbukan untuk benda 1D
+            const v1i = v1;
+            const v2i = v2;
+            const newV1 = (m1 * v1i + m2 * v2i + m2 * e * (v2i - v1i)) / (m1 + m2);
+            const newV2 = (m1 * v1i + m2 * v2i + m1 * e * (v1i - v2i)) / (m1 + m2);
+            
+            v1 = newV1;
+            v2 = newV2;
+            
+            redBall.userData.velocity = v1;
+            blueBall.userData.velocity = v2;
+            
+            // Koreksi sedikit agar tidak overlap
+            const overlap = collisionDistance - (pos2 - pos1);
+            if (overlap > 0) {
+                const correction = overlap / 2;
+                pos1 -= correction;
+                pos2 += correction;
+            }
+            updateUI();
+        }
+        
+        // Reset ke posisi awal dengan kecepatan dari slider
+        function fullReset() {
+            readFromSliders();
+            resetPositions();
+            simulationRunning = true;
+        }
+        
+        // Event Listeners
+        mass1Slider.addEventListener('input', () => { m1 = parseFloat(mass1Slider.value); redBall.userData.mass = m1; updateUI(); fullReset(); });
+        mass2Slider.addEventListener('input', () => { m2 = parseFloat(mass2Slider.value); blueBall.userData.mass = m2; updateUI(); fullReset(); });
+        vel1Slider.addEventListener('input', () => { v1 = parseFloat(vel1Slider.value); redBall.userData.velocity = v1; fullReset(); });
+        vel2Slider.addEventListener('input', () => { v2 = parseFloat(vel2Slider.value); blueBall.userData.velocity = v2; fullReset(); });
+        restSlider.addEventListener('input', () => { e = parseFloat(restSlider.value); fullReset(); });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => fullReset());
+        document.getElementById('pauseBtn').addEventListener('click', () => { simulationRunning = false; });
+        document.getElementById('startBtn').addEventListener('click', () => { simulationRunning = true; });
+        document.getElementById('elasticBtn').addEventListener('click', () => { restSlider.value = '1'; e=1; fullReset(); });
+        document.getElementById('inelasticBtn').addEventListener('click', () => { restSlider.value = '0'; e=0; fullReset(); });
+        
+        // Jejak partikel (trail)
+        const trailLength = 15;
+        function addTrail(ball, trailArray, color) {
+            const pos = ball.position.clone();
+            const trailPoint = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshStandardMaterial({ color: color, emissive: color }));
+            scene.add(trailPoint);
+            trailPoint.position.copy(pos);
+            trailArray.push(trailPoint);
+            if (trailArray.length > trailLength) {
+                const oldest = trailArray.shift();
+                scene.remove(oldest);
+            }
+        }
+        
+        // Update trail setiap frame
+        let lastTrailTime = 0;
+        
+        // Animasi utama
+        let lastTimestamp = performance.now();
+        
+        function animate() {
+            const now = performance.now();
+            let delta = Math.min(0.033, (now - lastTimestamp) / 1000);
+            lastTimestamp = now;
+            
+            if (simulationRunning) {
+                // Update posisi berdasarkan kecepatan
+                pos1 += v1 * delta;
+                pos2 += v2 * delta;
+                
+                // Cek tumbukan (jika jarak antar pusat <= collisionDistance)
+                const distance = pos2 - pos1;
+                if (distance <= collisionDistance) {
+                    // Posisi sedikit overlap, resolve collision
+                    resolveCollision();
+                    // Koreksi posisi agar tidak overlapping terus
+                    const overlap = collisionDistance - (pos2 - pos1);
+                    if (overlap > 0) {
+                        const correction = overlap / 2;
+                        pos1 -= correction;
+                        pos2 += correction;
+                    }
+                    // Efek visual: flash cahaya
+                    const flashIntensity = 0.8;
+                    mainLight.intensity = 1.5;
+                    setTimeout(() => { mainLight.intensity = 1.0; }, 80);
+                }
+                
+                // Batasan dinding batas (agar bola tidak keluar area, dengan pantulan elastic loss?)
+                const bound = 5.5;
+                if (pos1 - 0.55 < -bound) { pos1 = -bound + 0.55; v1 = -v1 * 0.95; }
+                if (pos1 + 0.55 > bound) { pos1 = bound - 0.55; v1 = -v1 * 0.95; }
+                if (pos2 - 0.55 < -bound) { pos2 = -bound + 0.55; v2 = -v2 * 0.95; }
+                if (pos2 + 0.55 > bound) { pos2 = bound - 0.55; v2 = -v2 * 0.95; }
+                
+                updatePositions();
+                updateUI();
+                
+                // Buat jejak setiap 0.05 detik (kira2)
+                if (now - lastTrailTime > 0.06) {
+                    addTrail(redBall, trailRed, 0xff6666);
+                    addTrail(blueBall, trailBlue, 0x6688ff);
+                    lastTrailTime = now;
+                }
+                
+                // Update data kecepatan di userData
+                redBall.userData.velocity = v1;
+                blueBall.userData.velocity = v2;
+            }
+            
+            // Efek rotasi bola berdasarkan kecepatan (visual)
+            redBall.rotation.x += v1 * delta * 2;
+            redBall.rotation.z += v1 * delta * 1.5;
+            blueBall.rotation.x += v2 * delta * 2;
+            blueBall.rotation.z += v2 * delta * 1.5;
+            
+            // Update label posisi sedikit melayang
+            redLabel.position.y = 0.9 + Math.sin(Date.now() * 0.005) * 0.03;
+            blueLabel.position.y = 0.9 + Math.sin(Date.now() * 0.005 + 1) * 0.03;
+            
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        
+        // Inisialisasi
+        fullReset();
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Tambah garis penghubung momentum (vektor panah?) opsional sederhana
+        const arrowHelperRed = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 1, 0xff6666);
+        const arrowHelperBlue = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 1, 0x6688ff);
+        scene.add(arrowHelperRed);
+        scene.add(arrowHelperBlue);
+        
+        function updateArrows() {
+            if (redBall && blueBall) {
+                const vel1Abs = Math.abs(v1);
+                const vel2Abs = Math.abs(v2);
+                const dir1 = v1 > 0 ? new THREE.Vector3(1,0,0) : new THREE.Vector3(-1,0,0);
+                const dir2 = v2 > 0 ? new THREE.Vector3(1,0,0) : new THREE.Vector3(-1,0,0);
+                arrowHelperRed.setDirection(dir1);
+                arrowHelperRed.setLength(Math.min(1.2, Math.abs(v1) * 0.4), 0.3, 0.2);
+                arrowHelperRed.setColor(0xff8888);
+                arrowHelperRed.position.copy(redBall.position);
+                arrowHelperRed.position.y += 0.7;
+                
+                arrowHelperBlue.setDirection(dir2);
+                arrowHelperBlue.setLength(Math.min(1.2, Math.abs(v2) * 0.4), 0.3, 0.2);
+                arrowHelperBlue.setColor(0x88aaff);
+                arrowHelperBlue.position.copy(blueBall.position);
+                arrowHelperBlue.position.y += 0.7;
+            }
+            requestAnimationFrame(updateArrows);
+        }
+        updateArrows();
+        
+        console.log("📚 Simulasi Momentum & Impuls siap! Ubah massa, kecepatan, dan koefisien restitusi untuk melihat perubahan momentum.");
+    </script>
+</body>
+</html>
