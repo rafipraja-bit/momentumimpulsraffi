@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Media Pembelajaran | Momentum & Impuls | Inkuiri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', 'Roboto', sans-serif;
+            background: #0a0f1f;
+            overflow-x: hidden;
+        }
+
+        /* ============ NAVIGASI SLIDE (HIPERLINK) ============ */
+        .slide-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            width: fit-content;
+            margin: 0 auto;
+            border: 1px solid #ffaa55;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .nav-btn {
+            background: #1e2a3a;
+            border: none;
+            color: #e0e0e0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: #ff8844;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px #ff8844aa;
+        }
+
+        /* ============ SLIDE CONTAINER ============ */
+        .slides-container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s;
+            background: linear-gradient(145deg, #0c1126 0%, #0a1022 100%);
+        }
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            position: relative;
+        }
+        .slide-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        /* ============ TYPOGRAPHY ============ */
+        h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, #FFB347, #FF6B35);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+        h2 {
+            font-size: 1.8rem;
+            color: #FFD966;
+            border-left: 6px solid #FF8C42;
+            padding-left: 20px;
+            margin: 30px 0 20px;
+        }
+        h3 {
+            color: #7BC5FF;
+            font-size: 1.3rem;
+            margin: 15px 0 10px;
+        }
+        .card-white {
+            background: rgba(255,255,240,0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid rgba(255,180,100,0.4);
+            transition: 0.2s;
+            color: #F5F5F5;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .rumus-besar {
+            background: #000000aa;
+            border-radius: 24px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            color: #FFE484;
+            border: 1px solid #FFAA55;
+            margin: 20px 0;
+        }
+        .btn-primary {
+            background: #FF8C42;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            background: #FFAA66;
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px #FF8C42;
+        }
+        .petunjuk-box {
+            background: #0f1a2c;
+            border-radius: 24px;
+            padding: 20px;
+            border-left: 6px solid #FFAA55;
+            margin: 20px 0;
+            color: #ddd;
+        }
+        .list-bullet {
+            list-style: none;
+            padding-left: 0;
+        }
+        .list-bullet li {
+            padding: 8px 0 8px 28px;
+            position: relative;
+        }
+        .list-bullet li::before {
+            content: "⚡";
+            position: absolute;
+            left: 0;
+            color: #FFAA55;
+        }
+
+        /* ============ SIMULASI IFRAME ============ */
+        .simulasi-wrapper {
+            background: #000000;
+            border-radius: 32px;
+            overflow: hidden;
+            border: 3px solid #FFAA55;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+            margin: 20px 0;
+            height: 620px;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #88aacc;
+            font-size: 13px;
+            border-top: 1px solid #334455;
+        }
+
+        @media (max-width: 800px) {
+            .slide-content { padding: 20px; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.4rem; }
+            .simulasi-wrapper { height: 480px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="slides-container" id="slidesContainer">
+    <!-- SLIDE 1: COVER -->
+    <div class="slide" id="slide1">
+        <div class="slide-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 100vh;">
+            <div style="font-size: 5rem;">🧲⚡</div>
+            <h1 style="font-size: 4rem;">MOMENTUM & IMPULS</h1>
+            <p style="font-size: 1.3rem; color: #FFD966; max-width: 700px;">Simulasi 3D Interaktif | Model Pembelajaran Inkuiri</p>
+            <div class="card-white" style="margin-top: 30px; max-width: 500px;">
+                <p>📘 Kelas X Fisika | Tumbukan & Hukum Kekekalan Momentum</p>
+                <p>🎓 Disusun oleh : Rafi Praja Syahputra (K2324014)</p>
+            </div>
+            <button class="btn-primary" onclick="goToSlide(2)">🚀 Mulai Eksplorasi →</button>
+            <footer>✨ Drag navigasi bawah untuk berpindah slide | Simulasi 3D real-time</footer>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: INDIKATOR & TUJUAN -->
+    <div class="slide" id="slide2">
+        <div class="slide-content">
+            <h2>🎯 Indikator & Tujuan Pembelajaran</h2>
+            <div class="grid-2col">
+                <div class="card-white">
+                    <h3>📌 Tujuan 1</h3>
+                    <p>Memahami konsep <strong>momentum (p = m·v)</strong> sebagai besaran vektor.</p>
+                </div>
+                <div class="card-white">
+                    <h3>📌 Tujuan 2</h3>
+                    <p>Menganalisis <strong>Hukum Kekekalan Momentum</strong> pada peristiwa tumbukan 1 dimensi.</p>
+                </div>
+                <div class="card-white">
+                    <h3>📌 Tujuan 3</h3>
+                    <p>Menjelaskan pengaruh <strong>massa, kecepatan, dan koefisien restitusi (e)</strong> terhadap hasil tumbukan.</p>
+                </div>
+            </div>
+            <div class="rumus-besar">
+                p = m · v &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; Σp_sebelum = Σp_sesudah
+            </div>
+            <button class="btn-primary" onclick="goToSlide(3)">📖 Lanjut ke Simulasi →</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: SIMULASI INTERAKTIF (MENAMPILKAN FILE simulasi_momentum_3d.html) -->
+    <div class="slide" id="slide3">
+        <div class="slide-content">
+            <h2>🕹️ Simulasi Momentum & Tumbukan 3D</h2>
+            <div class="petunjuk-box">
+                <p><strong>📌 Petunjuk Penggunaan:</strong> Gunakan slider di dalam simulasi (panel kanan atas) untuk mengubah:</p>
+                <ul class="list-bullet" style="margin-top: 8px;">
+                    <li>🔴 <strong>Massa Bola Merah (m₁)</strong> dan 🔵 <strong>Massa Bola Biru (m₂)</strong></li>
+                    <li>💥 <strong>Kecepatan Awal</strong> kedua bola (v₁ dan v₂)</li>
+                    <li>🔄 <strong>Koefisien Restitusi (e)</strong> → e=1 (lenting sempurna), e=0 (tidak lenting)</li>
+                    <li>▶️ Tombol <strong>Reset / Jeda / Mulai</strong> untuk mengontrol simulasi</li>
+                    <li>🖱️ <strong>Drag mouse</strong> untuk rotasi kamera, <strong>scroll</strong> untuk zoom</li>
+                </ul>
+                <p style="margin-top: 12px;">✨ <strong>Amati perubahan momentum total awal vs akhir! Hukum Kekekalan Momentum akan terlihat jelas.</strong></p>
+            </div>
+            
+            <!-- ========== IFREAMEL SIMULASI EKSTERNAL ========== -->
+            <div class="simulasi-wrapper">
+                <iframe 
+                    id="momentumSimIframe" 
+                    src="simulasi_momentum_3d.html"
+                    style="width:100%; height:100%; border:none;"
+                    allow="fullscreen">
+                </iframe>
+            </div>
+            <!-- ================================================= -->
+            
+            <div style="display: flex; gap: 15px; justify-content: center; margin: 15px 0;">
+                <button class="btn-primary" onclick="goToSlide(4)">🔍 Lanjut ke Orientasi Masalah →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: ORIENTASI MASALAH & HIPOTESIS -->
+    <div class="slide" id="slide4">
+        <div class="slide-content">
+            <h2>🔎 (1) Orientasi Masalah</h2>
+            <div class="card-white" style="background: #132238;">
+                <p>🏎️ <strong>Fenomena awal:</strong> Perhatikan simulasi di slide sebelumnya! Dua bola dengan massa dan kecepatan berbeda bertumbukan.</p>
+                <p style="margin-top: 12px;">❓ <strong>Pertanyaan:</strong></p>
+                <ul class="list-bullet">
+                    <li>Apa yang terjadi pada kecepatan bola setelah tumbukan?</li>
+                    <li>Apakah momentum total sistem berubah atau tetap?</li>
+                    <li>Bagaimana pengaruh massa dan koefisien restitusi terhadap hasil tumbukan?</li>
+                </ul>
+            </div>
+            <h2>💡 (2) Merumuskan Hipotesis</h2>
+            <div class="grid-2col">
+                <div class="card-white">
+                    <h3>🔮 Hipotesis 1</h3>
+                    <p>"Jika massa bola merah diperbesar, maka momentumnya akan semakin besar, tetapi momentum total sistem ..."</p>
+                </div>
+                <div class="card-white">
+                    <h3>🔮 Hipotesis 2</h3>
+                    <p>"Jika koefisien restitusi semakin kecil (mendekati 0), maka tumbukan akan bersifat ..."</p>
+                </div>
+                <div class="card-white">
+                    <h3>🔮 Hipotesis 3</h3>
+                    <p>"Jumlah momentum sebelum dan sesudah tumbukan cenderung ... (konstan/berubah)"</p>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="goToSlide(5)">📊 Lanjut ke Eksperimen Data →</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: MENGUMPULKAN DATA & MENGUJI HIPOTESIS -->
+    <div class="slide" id="slide5">
+        <div class="slide-content">
+            <h2>📝 (3) Mengumpulkan Data (Eksperimen Virtual)</h2>
+            <div class="petunjuk-box">
+                <p><strong>📌 Langkah Percobaan:</strong></p>
+                <ol style="margin-left: 20px; line-height: 1.8;">
+                    <li>Kembali ke slide <strong>Simulasi (No.3)</strong> atau gunakan navigasi bawah.</li>
+                    <li>Ubah nilai <strong>massa, kecepatan awal, dan koefisien restitusi</strong> menggunakan slider di panel kanan.</li>
+                    <li>Klik tombol <strong>"Reset Posisi"</strong> lalu <strong>"Mulai"</strong>.</li>
+                    <li>Amati nilai <strong>Momentum Total Awal</strong> dan <strong>Momentum Total Akhir</strong> pada panel kiri bawah simulasi.</li>
+                    <li>Catat minimal <strong>3 skenario percobaan</strong> dalam tabel pengamatan.</li>
+                </ol>
+            </div>
+            <h2>🔬 (4) Menguji Hipotesis</h2>
+            <div class="grid-2col">
+                <div class="card-white">
+                    <h3>✅ Verifikasi Prediksi</h3>
+                    <p>Bandingkan data momentum awal vs akhir. Apakah selalu sama (kekal)?</p>
+                </div>
+                <div class="card-white">
+                    <h3>📐 Analisis Variabel</h3>
+                    <p>Gunakan fitur tampilan otomatis momentum (p₁, p₂) untuk melihat pengaruh massa/kecepatan.</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button class="btn-primary" onclick="goToSlide(3)">🎮 Buka Simulasi</button>
+                <button class="btn-primary" onclick="goToSlide(6)">📖 Lanjut ke Kesimpulan →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: KESIMPULAN & REFLEKSI -->
+    <div class="slide" id="slide6">
+        <div class="slide-content">
+            <h2>🎓 (5) Menarik Kesimpulan</h2>
+            <div class="card-white" style="background: #14302aaa; border-left: 6px solid #FFAA55;">
+                <p>✨ <strong>Berdasarkan percobaan virtual yang telah dilakukan:</strong></p>
+                <ul class="list-bullet" style="margin: 15px 0;">
+                    <li>✔️ Jumlah momentum total <strong>SEBELUM</strong> tumbukan sama dengan <strong>SESUDAH</strong> tumbukan → <strong>HUKUM KEKEKALAN MOMENTUM TERBUKTI</strong>.</li>
+                    <li>✔️ Massa dan kecepatan mempengaruhi besar momentum masing-masing, namun total sistem tetap konstan jika tidak ada gaya luar.</li>
+                    <li>✔️ Koefisien restitusi (e) menentukan kelentingan: e=1 (lenting sempurna), e=0 (tidak lenting).</li>
+                </ul>
+                <div class="rumus-besar" style="font-size: 1.2rem; margin: 10px 0;">
+                    m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'
+                </div>
+            </div>
+            <h2>📚 Refleksi & Penutup</h2>
+            <div class="card-white">
+                <p>🌟 Media ini menggunakan pendekatan <strong>Inquiry Learning</strong> (Inkuiri) untuk menemukan sendiri konsep momentum dan impuls melalui eksperimen virtual. Selamat, Anda telah membuktikan Hukum Kekekalan Momentum!</p>
+                <p style="margin-top: 12px;">🎯 <strong>Kesimpulan Akhir:</strong> Momentum adalah besaran yang kekal dalam sistem terisolasi. Impuls = perubahan momentum.</p>
+            </div>
+            <footer>🚀 Terima kasih telah menggunakan media pembelajaran interaktif ini. Tetap semangat belajar fisika!</footer>
+        </div>
+    </div>
+</div>
+
+<!-- Navigasi Slide (Hiperlink PPT) -->
+<div class="slide-nav" id="slideNav">
+    <button class="nav-btn" onclick="goToSlide(1)">🏠 Cover</button>
+    <button class="nav-btn" onclick="goToSlide(2)">🎯 Tujuan</button>
+    <button class="nav-btn" onclick="goToSlide(3)">🕹️ Simulasi</button>
+    <button class="nav-btn" onclick="goToSlide(4)">🔍 Hipotesis</button>
+    <button class="nav-btn" onclick="goToSlide(5)">📊 Eksperimen</button>
+    <button class="nav-btn" onclick="goToSlide(6)">📖 Kesimpulan</button>
+</div>
+
+<script>
+    // Fungsi navigasi antar slide
+    function goToSlide(slideNumber) {
+        const slides = document.querySelectorAll('.slide');
+        slides.forEach((slide, idx) => {
+            slide.classList.remove('active');
+        });
+        const target = document.getElementById(`slide${slideNumber}`);
+        if (target) target.classList.add('active');
+        
+        // Update active class pada navigasi
+        const navBtns = document.querySelectorAll('.nav-btn');
+        navBtns.forEach((btn, i) => {
+            btn.classList.remove('active');
+            if (i === slideNumber-1) btn.classList.add('active');
+        });
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Memastikan simulasi termuat saat slide 3 aktif (refresh iframe)
+    let simulationLoaded = false;
+    function ensureSimulationLoaded() {
+        const activeSlide = document.querySelector('.slide.active');
+        if (activeSlide && activeSlide.id === 'slide3') {
+            const iframe = document.getElementById('momentumSimIframe');
+            if (iframe && !simulationLoaded) {
+                // Reload iframe untuk memastikan simulasi termuat dengan benar
+                const currentSrc = iframe.src;
+                iframe.src = currentSrc;
+                simulationLoaded = true;
+            }
+        }
+    }
+    
+    // Jalankan saat slide berubah
+    const observer = new MutationObserver(() => {
+        ensureSimulationLoaded();
+    });
+    observer.observe(document.getElementById('slidesContainer'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+    
+    // Inisialisasi slide pertama
+    goToSlide(1);
+    
+    // Load simulasi saat slide 3 pertama kali diakses
+    setTimeout(() => {
+        if (document.getElementById('slide3').classList.contains('active')) {
+            ensureSimulationLoaded();
+        }
+    }, 500);
+</script>
+</body>
+</html>
